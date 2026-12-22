@@ -181,8 +181,14 @@ docker compose logs -f server
 ## Healthchecks & troubleshooting
 
 - The committed compose has **no healthchecks** — `docker compose ps` showing `Up` is all you get.
-  If you fork this stack, add probes (Gitea: `curl -fsS http://127.0.0.1:3000/api/healthz`;
-  Postgres: `pg_isready -U $POSTGRES_USER`) and json-file log rotation.
+  If you fork this stack, add probes and json-file log rotation. Gitea's verified health endpoint
+  is `GET /api/healthz` (200 with `{"status":"pass", "checks":{...}}` including a database ping;
+  the bare `/healthz` path 404s on this instance):
+
+```bash
+curl -fsS http://127.0.0.1:16501/api/healthz   # from the Docker host
+# Postgres probe, if you add one: pg_isready -U "$POSTGRES_USER"
+```
 - **Server won't start / DB errors**: check `docker compose logs db` — usually a password mismatch
   between `.env` and the already-initialized `./postgres` (creds are fixed at first init).
 - **Can't reach the site**: Caddy fronts `gitea.miikonet.net`; during Caddy downtime use
